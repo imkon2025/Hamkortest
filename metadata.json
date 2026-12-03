@@ -1,0 +1,6 @@
+{
+  "name": "HAMKOR.TEST",
+  "description": "Современная мультитенантная SaaS-платформа тестирования и онлайн-экзаменов для образовательных центров.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
