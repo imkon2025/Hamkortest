@@ -56,3 +56,38 @@ export function fileToBase64(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+export async function fetchProtectedBlob(
+  url: string
+): Promise<{ objectUrl: string; mimeType: string }> {
+  const headers = new Headers();
+  headers.set('X-Requested-With', 'XMLHttpRequest');
+
+  if (inMemoryBearerToken) {
+    headers.set('Authorization', `Bearer ${inMemoryBearerToken}`);
+  }
+
+  const res = await fetch(url, {
+    method: 'GET',
+    headers,
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    throw new ApiError(
+      res.status === 401
+        ? 'Требуется авторизация (401)'
+        : res.status === 403
+        ? 'Доступ запрещён (403)'
+        : `Не удалось загрузить файл (${res.status})`,
+      res.status
+    );
+  }
+
+  const blob = await res.blob();
+
+  return {
+    objectUrl: URL.createObjectURL(blob),
+    mimeType: res.headers.get('Content-Type') || blob.type || '',
+  };
+}
